@@ -505,8 +505,9 @@ where
                 let bounds = layout.bounds();
 
                 if let Some(cursor_position) = cursor.position_over(bounds) {
-                    shell.capture_event();
-
+                    // Only a press that picks a split or a pane is captured,
+                    // so other presses (e.g. starting a text selection) still
+                    // reach the runtime.
                     match &self.on_resize {
                         Some((leeway, _)) => {
                             let relative_cursor = Point::new(
@@ -524,6 +525,8 @@ where
                             );
 
                             if let Some((split, axis, _)) = clicked_split {
+                                shell.capture_event();
+
                                 if action.picked_pane().is_none() {
                                     *action = state::Action::Resizing { split, axis };
                                 }
@@ -1027,6 +1030,7 @@ fn click_pane<'a, 'b, Message, T>(
                 origin: cursor_position,
             };
 
+            shell.capture_event();
             shell.publish(on_drag(DragEvent::Picked { pane }));
         }
     }
